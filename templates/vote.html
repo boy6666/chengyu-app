@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ poll.title }} - 成语探源{% endblock %}
+{% block content %}
+<section class="card">
+    <h2>{{ poll.title }}</h2>
+    <p class="muted">{{ poll.description or '' }}</p>
+
+    <h3>成语候选区</h3>
+    <div class="vote-grid">
+        {% for idiom in candidates %}
+        <div class="vote-item">
+            <strong>{{ idiom.name }}</strong>
+            <span class="muted">{{ idiom.dynasty or '' }}</span>
+            {% if session.get('user_id') %}
+            <form method="post" action="{{ url_for('interact.vote', poll_id=poll.id) }}" class="inline-form">
+                <input type="hidden" name="idiom_id" value="{{ idiom.id }}">
+                <button type="submit">投一票</button>
+            </form>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if session.get('user_id') %}
+    <form method="post" action="{{ url_for('interact.vote', poll_id=poll.id) }}" class="vote-dropdown">
+        <select name="idiom_id" required>
+            <option value="">—— 从全部成语中选择 ——</option>
+            {% for idiom in all_idioms %}
+            <option value="{{ idiom.id }}">{{ idiom.category or '未分类' }}｜{{ idiom.name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">投它一票</button>
+    </form>
+    {% else %}
+    <p class="muted"><a href="{{ url_for('auth.login') }}">登录</a>后可参与投票</p>
+    {% endif %}
+</section>
+
+<section class="card">
+    <h3>票数排行柱状图</h3>
+    {{ votes_chart }}
+</section>
+
+<section class="card">
+    <h3>当前票数排行</h3>
+    <table class="table">
+        <tr><th>排名</th><th>成语</th><th>票数</th><th>操作</th></tr>
+        {% for idiom, ticket in rows %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td><a href="{{ url_for('main.idiom_detail', idiom_id=idiom.id) }}">{{ idiom.name }}</a></td>
+            <td>{{ ticket }}</td>
+            <td>
+                {% if session.get('user_id') %}
+                <form method="post" action="{{ url_for('interact.vote', poll_id=poll.id) }}" class="inline-form">
+                    <input type="hidden" name="idiom_id" value="{{ idiom.id }}">
+                    <button type="submit">再投一票</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="muted">还没有人投票——从上面的候选成语开始吧</td></tr>
+        {% endfor %}
+    </table>
+</section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}投票中心 - 成语探源{% endblock %}
+{% block content %}
+<section class="card">
+    <h2>投票中心</h2>
+    <p class="muted">每个主题一个榜单，你的每一票都会实时反映在统计图表页的柱状图里。登录后可参与投票。</p>
+    <table class="table">
+        <tr><th>投票主题</th><th>主题说明</th><th>总票数</th><th>当前榜首</th><th>操作</th></tr>
+        {% for item in summary %}
+        <tr>
+            <td><strong>{{ item.poll.title }}</strong></td>
+            <td>{{ item.poll.description or '-' }}</td>
+            <td>{{ item.total }}</td>
+            <td>{{ item.leader }}</td>
+            <td><a href="{{ url_for('interact.poll_detail', poll_id=item.poll.id) }}">进入投票</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="muted">还没有投票主题</td></tr>
+        {% endfor %}
+    </table>
+</section>
+{% endblock %}

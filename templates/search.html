@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}搜索：{{ keyword }} - 成语探源{% endblock %}
+{% block content %}
+<section class="card">
+    <h2>“{{ keyword }}” 的搜索结果（{{ results|length }} 条）</h2>
+    {% for item in results %}
+    <div class="result-item">
+        <a href="{{ url_for('main.idiom_detail', idiom_id=item.id) }}"><strong>{{ item.name }}</strong></a>
+        <span class="muted">{{ item.dynasty or '' }} · {{ item.category or '' }}</span>
+        <p>{{ item.meaning or '' }}</p>
+    </div>
+    {% else %}
+    <p class="muted">没有找到相关成语</p>
+    {% endfor %}
+</section>
+{% endblock %}

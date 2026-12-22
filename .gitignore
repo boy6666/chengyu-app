@@ -1,0 +1,16 @@
+# 虚拟环境（体积大、含本机路径，不上传）
+venv/
+.venv/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 开发工具配置
+.idea/
+.vscode/
+
+# 本机运行产生的日志和临时文件
+*.log
+.DS_Store

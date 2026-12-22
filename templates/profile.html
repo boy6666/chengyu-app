@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}个人中心 - 成语探源{% endblock %}
+{% block content %}
+{% if need_login %}
+<section class="card">
+    <h2>个人中心</h2>
+    <p class="muted">请先 <a href="{{ url_for('auth.login') }}">登录</a></p>
+</section>
+{% else %}
+<section class="card">
+    <h2>我的收藏（{{ favorites|length }}）</h2>
+    <ul class="idiom-list">
+        {% for fav, idiom in favorites %}
+        <li><a href="{{ url_for('main.idiom_detail', idiom_id=idiom.id) }}">{{ idiom.name }}</a>
+            <span class="muted">{{ idiom.dynasty or '' }}</span></li>
+        {% else %}
+        <li class="muted">还没有收藏</li>
+        {% endfor %}
+    </ul>
+</section>
+
+<section class="card">
+    <h2>我的笔记（{{ comments|length }}）</h2>
+    {% for comment, idiom in comments %}
+    <div class="comment">
+        <p>关于 <a href="{{ url_for('main.idiom_detail', idiom_id=idiom.id) }}">{{ idiom.name }}</a>
+            <span class="muted">{{ comment.created_at }}</span></p>
+        <form method="post" action="{{ url_for('interact.edit_comment', comment_id=comment.id) }}" class="inline-form">
+            <input type="text" name="content" value="{{ comment.content }}" style="width:60%">
+            <button type="submit">修改</button>
+        </form>
+        <form method="post" action="{{ url_for('interact.delete_comment', comment_id=comment.id) }}" class="inline-form">
+            <button type="submit">删除</button>
+        </form>
+    </div>
+    {% else %}
+    <p class="muted">还没有写过笔记</p>
+    {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

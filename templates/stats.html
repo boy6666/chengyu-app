@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}统计图表 - 成语探源{% endblock %}
+{% block content %}
+<section class="card">
+    <h2>统计图表与数据分析</h2>
+    <p class="muted">数据来自成语主数据（612条）、规范化典籍/分类表与用户真实操作日志（搜索/投票/访问），pyecharts 渲染，随用户行为实时更新。</p>
+</section>
+
+<div class="grid-2">
+    <section class="card">
+        <h3>朝代分布（柱状图）</h3>
+        {{ dynasty_chart }}
+    </section>
+    <section class="card">
+        <h3>分类分布（柱状图）</h3>
+        {{ category_chart }}
+    </section>
+</div>
+
+<div class="grid-2">
+    <section class="card">
+        <h3>分类占比（环形饼图）</h3>
+        {{ category_pie }}
+    </section>
+    <section class="card">
+        <h3>典籍收录 TOP10（横向条形图）</h3>
+        {{ book_chart }}
+    </section>
+</div>
+
+<section class="card">
+    <h3>词云分析（可切换数据源）</h3>
+    <p class="muted">选择不同数据源，词云会依据对应数据实时重新生成。</p>
+    <div class="cloud-tabs">
+        {% for key, item in cloud_sources.items() %}
+        <a href="{{ url_for('stats.stats', cloud=key) }}" class="{{ 'active' if key == cloud_type else '' }}">{{ item[0] }}</a>
+        {% endfor %}
+    </div>
+    <p class="muted">{{ cloud_desc }}</p>
+    {{ keyword_chart }}
+    <p class="muted">
+        高频词：
+        {% for word, count in word_rows[:10] %}
+        <span class="tag">{{ word }} × {{ count }}</span>
+        {% endfor %}
+    </p>
+</section>
+
+<section class="card">
+    <h3>数据分析结论</h3>
+    <p class="muted">以下结论由系统依据当前数据库数据自动计算生成，随数据变化而更新。</p>
+    {% for title, text in analyses %}
+    <div class="insight">
+        <h4>{{ title }}</h4>
+        <p>{{ text }}</p>
+    </div>
+    {% endfor %}
+</section>
+{% endblock %}

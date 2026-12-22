@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}AI助手 - 成语探源{% endblock %}
+{% block content %}
+<section class="card">
+    <h2>AI 成语助手
+        {% if ai_ready %}
+        <span class="tag" style="background:#e8f5e9;color:#2e7d32">AI 已接入</span>
+        {% else %}
+        <span class="tag" style="background:#fdf3d8;color:#7a5b16">AI 未配置</span>
+        {% endif %}
+    </h2>
+    <p class="muted">优先从本地成语知识库检索，未命中时由大模型兜底；相同问题自动命中缓存。</p>
+
+    <div id="chat-box" class="chat-box">
+        {% for item in history | reverse %}
+        <div class="chat-msg">
+            <p><strong>问：</strong>{{ item.question }}
+                {% if item.cache_hit %}<span class="tag">缓存命中</span>{% endif %}
+                <span class="muted">🕐 {{ item.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</span></p>
+            <p><strong>答：</strong>{{ item.answer }}</p>
+        </div>
+        {% else %}
+        <p class="muted">还没有问答记录</p>
+        {% endfor %}
+    </div>
+
+    <form id="ask-form" class="ask-form">
+        <input type="text" id="question" placeholder="例如：守株待兔是什么意思？" required>
+        <button type="submit">提问</button>
+    </form>
+</section>
+
+<script>
+document.getElementById("ask-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const question = document.getElementById("question").value.trim();
+    if (!question) return;
+    const box = document.getElementById("chat-box");
+    const resp = await fetch("{{ url_for('ai.ask') }}", {
+        method: "POST",
+        headers: {"Content-Type": "application/x-www-form-urlencoded"},
+        body: "question=" + encodeURIComponent(question),
+    });
+    const data = await resp.json();
+    const div = document.createElement("div");
+    div.className = "chat-msg";
+    // 缓存命中时显示标签，和刷新后服务端渲染的历史记录保持一致
+    const hitTag = data.cache_hit ? "<span class='tag'>缓存命中</span>" : "";
+    div.innerHTML = "<p><strong>问：</strong>" + question + hitTag +
+                    "<span class='muted'>🕐 " + data.time + "</span></p>" +
+                    "<p><strong>答：</strong>" + data.answer + "</p>";
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+    document.getElementById("question").value = "";
+});
+</script>
+{% endblock %}

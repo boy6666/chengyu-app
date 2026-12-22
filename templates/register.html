@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}注册 - 成语探源{% endblock %}
+{% block content %}
+<section class="card form-card">
+    <h2>注册</h2>
+    <form method="post">
+        <label>用户名<input type="text" name="username" required></label>
+        <label>密码<input type="password" name="password" required></label>
+        <label>确认密码<input type="password" name="password2" required></label>
+        <label>邮箱<input type="email" name="email" required></label>
+        <label>昵称<input type="text" name="nickname" required></label>
+        <button type="submit">注册</button>
+    </form>
+    <p class="muted">已有账号？<a href="{{ url_for('auth.login') }}">去登录</a></p>
+</section>
+{% endblock %}

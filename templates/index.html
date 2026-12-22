@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+    <h1>成语探源</h1>
+    <p>追溯寓言成语的历史渊源，用数据看见文化的流转</p>
+    <form action="{{ url_for('main.search') }}" method="get" class="search-bar">
+        <input type="text" name="q" placeholder="输入成语或关键词，如：守株待兔" required>
+        <button type="submit">搜索</button>
+    </form>
+</section>
+
+<div class="grid-2">
+    <section class="card">
+        <h2>最新收录</h2>
+        <ul class="idiom-list">
+            {% for item in latest %}
+            <li><a href="{{ url_for('main.idiom_detail', idiom_id=item.id) }}">{{ item.name }}</a>
+                <span class="muted">{{ item.dynasty or '朝代未录' }} · {{ item.category or '未分类' }}</span></li>
+            {% endfor %}
+        </ul>
+    </section>
+    <section class="card">
+        <h2>热门搜索</h2>
+        <ul class="idiom-list">
+            {% for item in hot %}
+            <li><a href="{{ url_for('main.idiom_detail', idiom_id=item.id) }}">{{ item.name }}</a>
+                <span class="muted">被搜索 {{ item.search_count or 0 }} 次</span></li>
+            {% endfor %}
+        </ul>
+    </section>
+</div>
+{% endblock %}

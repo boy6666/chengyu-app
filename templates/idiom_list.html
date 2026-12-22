@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}成语列表 - 成语探源{% endblock %}
+{% block content %}
+<section class="card">
+    <h2>成语列表</h2>
+
+    {# 筛选表单：GET 提交到当前路由，两个下拉框分别对应 dynasty / category #}
+    <form method="get" action="{{ url_for('main.idiom_list') }}" class="filter-form">
+        <label>朝代
+            <select name="dynasty">
+                <option value="">全部朝代</option>
+                {% for d in dynasties %}
+                <option value="{{ d }}" {% if d == dynasty %}selected{% endif %}>{{ d }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>分类
+            <select name="category">
+                <option value="">全部分类</option>
+                {% for c in categories %}
+                <option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <button type="submit" class="btn">筛选</button>
+        {% if dynasty or category %}
+        <a class="muted" href="{{ url_for('main.idiom_list') }}">清除筛选</a>
+        {% endif %}
+    </form>
+
+    <p class="muted">
+        共 {{ pagination.total }} 条
+        {% if dynasty %}· 朝代：{{ dynasty }}{% endif %}
+        {% if category %}· 分类：{{ category }}{% endif %}
+    </p>
+
+    <table class="table">
+        <tr><th>成语</th><th>拼音</th><th>朝代</th><th>典籍</th><th>分类</th></tr>
+        {% for item in pagination.items %}
+        <tr>
+            <td><a href="{{ url_for('main.idiom_detail', idiom_id=item.id) }}">{{ item.name }}</a></td>
+            <td>{{ item.pinyin or '-' }}</td>
+            <td>{{ item.dynasty or '-' }}</td>
+            <td>{{ item.source_book or '-' }}</td>
+            <td>{{ item.category or '-' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="muted">当前筛选条件下没有成语，请更换朝代或分类。</td></tr>
+        {% endfor %}
+    </table>
+
+    <div class="pager">
+        {% if pagination.has_prev %}
+            {# 翻页时把筛选参数一起带上，否则翻到第2页筛选条件就丢了 #}
+            <a href="{{ url_for('main.idiom_list', page=pagination.prev_num, dynasty=dynasty, category=category) }}">上一页</a>
+        {% endif %}
+        第 {{ pagination.page }} / {{ pagination.pages }} 页（共 {{ pagination.total }} 条）
+        {% if pagination.has_next %}
+            <a href="{{ url_for('main.idiom_list', page=pagination.next_num, dynasty=dynasty, category=category) }}">下一页</a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
